@@ -2,7 +2,7 @@ name: Run Northampton Job Scout
 
 on:
   schedule:
-    - cron: '0 8 * * *'  # Runs every day at 8:00 AM UTC
+    - cron: '0 9 * * *'  # Runs every day at 9:00 AM UTC
   workflow_dispatch:      # Allows you to test-run it manually with a button
 
 permissions:
