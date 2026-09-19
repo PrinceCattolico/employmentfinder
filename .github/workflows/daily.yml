@@ -1,0 +1,42 @@
+name: Run Northampton Job Scout
+
+on:
+  schedule:
+    - cron: '0 8 * * *'  # Runs every day at 8:00 AM UTC
+  workflow_dispatch:      # Allows you to test-run it manually with a button
+
+permissions:
+  contents: write         # Allows the bot to save seen_jobs.db back to GitHub
+
+jobs:
+  run-job-scout:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests python-dotenv
+
+      - name: Run Job Agent
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python agent.py
+
+      - name: Save Seen Jobs Memory
+        run: |
+          git config --global user.name 'JobBot'
+          git config --global user.email 'jobbot@users.noreply.github.com'
+          git add seen_jobs.db
+          git commit -m "Update seen jobs [skip ci]" || exit 0
+          git push
