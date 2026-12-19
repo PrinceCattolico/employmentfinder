@@ -3,20 +3,17 @@ import sqlite3
 import requests
 from dotenv import load_dotenv
 
-# Load credentials from .env
 load_dotenv()
 APP_ID = os.getenv("ADZUNA_APP_ID")
 APP_KEY = os.getenv("ADZUNA_APP_KEY")
-DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL")  # Optional
+DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL")
 
-# Search configuration
 LOCATION = "Northampton"
-RADIUS_KM = 16  # ~10 miles
+RADIUS_KM = 16
 KEYWORDS = "part time"
 DB_FILE = "seen_jobs.db"
 
 
-# --- 1. MEMORY SETUP (SQLite) ---
 def init_db():
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
@@ -51,7 +48,6 @@ def mark_job_seen(job_id, title):
     conn.close()
 
 
-# --- 2. FETCH JOBS ---
 def fetch_jobs():
     url = "https://api.adzuna.com/v1/api/jobs/gb/search/1"
     params = {
@@ -71,7 +67,6 @@ def fetch_jobs():
     return []
 
 
-# --- 3. ALERT DISPATCHER ---
 def send_alert(job):
     title = job.get("title")
     company = job.get("company", {}).get("display_name", "Unknown Company")
@@ -91,13 +86,12 @@ def send_alert(job):
     print(f"   🏢 {company} | 📍 {location} | 💰 {salary}")
     print(f"   🔗 {url}\n")
 
-    # Send directly to Discord
     if DISCORD_WEBHOOK:
         embed = {
             "title": f"📍 {title}",
             "url": url,
             "description": f"**Company:** {company}\n**Location:** {location}\n**Pay:** {salary}",
-            "color": 5814783,  # Purple/Blue
+            "color": 5814783,
         }
         try:
             requests.post(DISCORD_WEBHOOK, json={"embeds": [embed]})
@@ -105,7 +99,6 @@ def send_alert(job):
             print(f"Could not send to Discord: {e}")
 
 
-# --- 4. MAIN AGENT LOOP ---
 def run_agent():
     init_db()
     print("🔎 Checking for new Northampton part-time jobs...")
@@ -116,7 +109,6 @@ def run_agent():
         job_id = job.get("id")
         title = job.get("title")
 
-        # Skip jobs we've already alerted about in previous runs
         if not is_job_seen(job_id):
             send_alert(job)
             mark_job_seen(job_id, title)

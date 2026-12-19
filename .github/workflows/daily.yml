@@ -2,11 +2,11 @@ name: Run Northampton Job Scout
 
 on:
   schedule:
-    - cron: '0 9 * * *'  # Runs every day at 9:00 AM UTC
-  workflow_dispatch:      # Allows you to test-run it manually with a button
+    - cron: '0 9 * * *'
+  workflow_dispatch:
 
 permissions:
-  contents: write         # Allows the bot to save seen_jobs.db back to GitHub
+  contents: write
 
 jobs:
   run-job-scout:
